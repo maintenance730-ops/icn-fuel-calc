@@ -327,10 +327,11 @@ const tempSG=t=>{const x=Math.max(0.790,Math.min(0.798,0.796-0.00016*t));return 
 const defSG=()=>wxOK()?tempSG(S.wx.t):seasonSG();
 S.tools=S.tools||{cv:'',cu:'L',csg:defSG(),hh:'',mm:'',qt:''};
 S.qc=S.qc||{v:'',u:'USG',sg:''}; if(!S.qc.sg){S.qc.sg=defSG();S.qc.sgA=true;}
+if(!S.mig3){ for(const k in S.data){const x=S.data[k]&&S.data[k].vals; if(x){ if(['ASIANA AIRPORT','KAS','ASIANA'].includes(x.sup)) x.sup=''; if(x.evd==='ASIANA AIRPORT') x.evd=''; } } S.mig3=true; }
 if(!S.mig2){ for(const k in S.data){ if(S.data[k]&&!S.data[k].sg) S.data[k].sg=defSG(); } S.mig2=true; }
 const FEAT={elb:true};
 const ORDER=['EK','UL','LOT','KC','AI','3S'];
-const DEF_SUP={EK:'ASIANA AIRPORT',KC:'KAS'};
+const DEF_SUP={}; // 공급사 기본값 없음 (12/14: 공급사가 바뀌어서 전부 삭제, 직접 입력)
 if(!S.mig1){ if(S.data.KC){S.data.KC.bu='USG'; delete S.data.KC.vals.depUnit;} S.mig1=true; }
 const st=id=>{ if(!S.data[id]){S.data[id]={sg:defSG(),sgA:true,bu:AIRLINES[id].units[0],uplifts:[{v:'',r:''}],vals:{}};S.sample[id]=false;} return S.data[id]; };
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -467,7 +468,7 @@ ${row('Specific gravity',I('esg',{al:'Specific gravity',ph:' '}),RQ+`<div class=
 ${row('Total fuel',`<div class="ek big">${O('etot')} <span>kg</span></div>`,'<div class="hint" style="text-align:left">= arrival FOB + uplift kg (ELB auto)</div>')}
 ${row('Fuel on board<br>after uplift',`<div class="eu">${I('eaft',{al:'Fuel on board after uplift',ph:' '})}<span>kg</span></div>`,RQ+HINT('tsum','Tank total ',' kg'))}
 ${row('Fuel difference',`<div class="ek big">${O('ediff',{fmt:'s',disc:1})} <span>kg</span></div>`,HINT('edp','(',' %)',{fmt:'p'}))}
-${row('Vendor',I('evd',{txt:1,al:'Vendor',ph:'ASIANA AIRPORT'}),'')}
+${row('Vendor',I('evd',{txt:1,al:'Vendor'}),'')}
 <div class="eh2">Fuel Distribution</div>
 ${row('LH Tank',`<div class="eu">${I('elh',{al:'LH tank',ph:' '})}<span>kg</span></div>`,RQ)}
 ${row('CTR Tank',`<div class="eu">${I('ectr',{al:'CTR tank',ph:' '})}<span>kg</span></div>`,RQ)}
@@ -510,7 +511,7 @@ const UPROW=(elb)=>{
     :A.units.map(u=>`<button data-bu="${u}" aria-pressed="${s.bu===u}">${u}</button>`).join('');
   return `<div class="upr"${elb?' style="grid-template-columns:minmax(0,1fr) auto"':''}>${inp}<div class="seg">${seg}</div>${elb?'':`<button class="btn upa" data-addup="1" aria-label="Add another truck"${upFull()?' disabled':''}>+</button>`}<div class="uk" id="upk"></div><div class="wxl" id="wxl"></div></div>`;};
 function airlineView(id){
-  A=AIRLINES[id]; s=st(id); v=s.vals; if(MAXUP[id]&&s.uplifts.length>MAXUP[id]) s.uplifts.length=MAXUP[id]; if(id==='AI'&&!FEAT.elb) v.mode='paper'; for(const k of ['ft1','grade','ft']) if(v[k]===undefined) v[k]='JET A-1'; if(v.sup===undefined&&DEF_SUP[id]) v.sup=DEF_SUP[id]; if(id==='AI'&&v.evd===undefined) v.evd='ASIANA AIRPORT'; if(id==='AI'&&v.esg===undefined){v.esg=defSG();v.esgA=true;} if(!s.bu||!A.units.includes(s.bu)) s.bu=A.units[0];
+  A=AIRLINES[id]; s=st(id); v=s.vals; if(MAXUP[id]&&s.uplifts.length>MAXUP[id]) s.uplifts.length=MAXUP[id]; if(id==='AI'&&!FEAT.elb) v.mode='paper'; for(const k of ['ft1','grade','ft']) if(v[k]===undefined) v[k]='JET A-1'; if(v.sup===undefined&&DEF_SUP[id]) v.sup=DEF_SUP[id]; if(id==='AI'&&v.esg===undefined){v.esg=defSG();v.esgA=true;} if(!s.bu||!A.units.includes(s.bu)) s.bu=A.units[0];
   const type=A.types.length>1?(v.acType||A.types[0]):A.types[0];
   const elb=id==='AI'&&v.mode!=='paper';
   let h=`<div class="head"><h1>${esc(A.name)} <span class="faint" style="font-size:.72em">${esc(type)}</span></h1>
