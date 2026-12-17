@@ -1,7 +1,8 @@
 <title>ICN Fuel Calculator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style id="fontcss">/*__FONTS__*/</style>
 <style>
 /* Layout: 종이 양식 복제 — 상단 JET A-1 밴드, 항공사 칩, 항공사별 양식 표(칸 배치 그대로), 하단 고정 디스크레판시 바 */
 :root{
@@ -10,7 +11,7 @@
   --t-EK:#e6eaee; --t-UL:#efeef7; --t-LOT:#e3ecf5; --t-KC:#ebf2e3; --t-AI:#f3eee4;
   --ok:#17784a; --ok-bg:#dff2e7; --bad:#bf2427; --bad-bg:#fbe1e1;
   --f-disp:"Barlow Condensed","Arial Narrow",sans-serif;
-  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"IBM Plex Sans","IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --f-form:"Arimo",Arial,Helvetica,sans-serif;
   --memo:#fff3cc; --memo-fg:#6b4a00; --memo-bd:#e0b84a;
@@ -29,6 +30,7 @@
   --ok:#52c890; --ok-bg:#11281d; --bad:#ff7272; --bad-bg:#371617; color-scheme:dark}
 
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
 button,input{font:inherit;color:inherit}
@@ -41,6 +43,7 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:9px;white-space:nowrap;min-width:0}.jet{white-space:nowrap;flex:none}
 @media (max-width:420px){.brand small{display:none}.brand{font-size:16px;gap:6px;letter-spacing:.02em}.band-in{gap:6px}.hbt{gap:4px}.hb{padding:3px 5px;gap:4px}.hb .hl{font-size:9.5px}.hb .ht{font-size:13.5px}.hbi{padding:3px 4px}.logo{width:26px;height:26px}}.logo{width:30px;height:30px;border-radius:7px;flex:none}
 .brand small{font-weight:500;opacity:.6;letter-spacing:.08em;font-size:13px;margin-left:6px}
+@media (max-width:390px){.hb .hl{display:none}}
 .hbt{display:flex;gap:6px;flex:none}.brand{min-width:0;white-space:nowrap;overflow:hidden}
 .hb{display:flex;align-items:center;gap:5px;border:1.5px solid var(--band-fg);background:transparent;color:var(--band-fg);border-radius:6px;padding:3px 8px;height:32px}
 .hb .hl{font-family:var(--f-disp);font-weight:700;letter-spacing:.1em;font-size:12px;opacity:.75}
@@ -390,7 +393,7 @@ UL:()=>{const L=[
  `<div class="lb">Pitch</div>${I('pitch',{txt:1,al:'Pitch'})}`,
  `<div class="lb">Roll</div>${I('roll',{txt:1,al:'Roll'})}`,
  `<div class="lb">Discrepancy <span class="k">J−K−L</span></div>${O('JKL',{fmt:'s'})}`];
-return `<div class="form f-UL uc" style="--bxfs:15px">
+return `<div class="form f-UL uc" style="--bxfs:min(15px,3.75vw)">
 <table class="fm ul"><colgroup><col style="width:31%"><col style="width:12%"><col><col></colgroup>
 <tr><th class="ttl" colspan="4">Fuel Data</th></tr>
 <tr><th></th><th>Tank<br>No</th><th>Pre Uplift<br>Fuel</th><th>Departure<br>Fuel</th></tr>
@@ -411,7 +414,7 @@ ${A.tanks.map((t,i)=>`<tr><td class="lc">${L[i]}</td><td class="lb faint tn">${t
 <tr><td class="lb" colspan="2">Fuel grade</td><td colspan="2">${I('grade',{txt:1,ph:'JET A-1',al:'Fuel grade'})}</td></tr>
 </table></div>`;},
 
-LOT:()=>`<div class="form f-LOT" style="--bxfs:15px">
+LOT:()=>`<div class="form f-LOT" style="--bxfs:min(15px,3.75vw)">
 <table class="fm"><colgroup><col><col style="width:52%"></colgroup>
 <tr><td class="lb" style="font-size:14px">ARR. Remaining Fuel [Kg]</td><td>${I('arr',{al:'Arrival remaining fuel',box:6})}</td></tr>
 </table>
@@ -449,7 +452,7 @@ ${A.tanks.map((t,i)=>`<tr><td class="lb" style="font-size:14px;font-weight:700">
 <tr><th colspan="2" style="font-weight:400">Bowser Uplift</th><th style="font-weight:400">Calculated Uplift<br>Depart − Pre-Fuel</th></tr>
 <tr><td><div class="cap">Lts</div>${O('bowL')}</td><td><div class="cap">kg</div>${O('bow')}</td><td><div class="cap">kg</div>${O('calc')}</td></tr>
 <tr><th colspan="2" style="font-size:14px;font-weight:400">Fuel Density</th><th>DISCREPANCY<br><span style="font-weight:400">(CALCULATED − BOWSER)</span></th></tr>
-<tr><td colspan="2">${SGBOX(4)}</td><td style="--bxfs:13.5px">${PM('dsc',4)}</td></tr>
+<tr><td colspan="2">${SGBOX(4)}</td><td style="--bxfs:min(13.5px,3.4vw)">${PM('dsc',4)}</td></tr>
 <tr><td class="lb">SUPPLIER</td><td colspan="2">${I('sup',{txt:1,al:'Supplier'})}</td></tr>
 </table></div>`,
 
@@ -479,7 +482,7 @@ ${row('LH Tank',`<div class="eu">${I('elh',{al:'LH tank',ph:' '})}<span>kg</span
 ${row('CTR Tank',`<div class="eu">${I('ectr',{al:'CTR tank',ph:' '})}<span>kg</span></div>`,RQ)}
 ${row('RH Tank',`<div class="eu">${I('erh',{al:'RH tank',ph:' '})}<span>kg</span></div>`,RQ)}
 </div>`;},
-AIP:()=>`<div class="form f-AI" style="--bxfs:15px">
+AIP:()=>`<div class="form f-AI" style="--bxfs:min(15px,3.75vw)">
 <table class="fm"><colgroup><col><col style="width:52%"></colgroup>
 <tr><td class="lb">Arrival Fuel (Kg)</td><td>${I('arr',{al:'Arrival fuel',box:6})}${HINT('gnd','Ground use ',' kg')}</td></tr>
 </table>
@@ -766,6 +769,7 @@ async function shareShot(){
   if(shotPend&&Date.now()-shotPend.ts<60000){const f=shotPend.file;shotPend=null;return shotSend(f);}
   if(!window.modernScreenshot){toast('Capture not available');return;}
   shotBusy=true;toast('Capturing…');
+  try{await document.fonts.ready;}catch(err){}
   const node=sheetMode?$('.sh-in'):$('#view'),ft=document.createElement('div'),d=new Date();
   ft.className='shotft';
   const res=(!sheetMode&&S.cur!=='TOOLS')?$('#bar').innerText.replace(/\s*\n\s*/g,' · ').trim():'';
@@ -773,7 +777,7 @@ async function shareShot(){
   let blob=null;
   try{ node.appendChild(ft);document.documentElement.classList.add('shot');
     const bg=sheetMode?getComputedStyle(node).backgroundColor:getComputedStyle(document.body).backgroundColor;
-    blob=await modernScreenshot.domToBlob(node,{scale:2,backgroundColor:bg,timeout:8000,style:sheetMode?{maxHeight:'none',overflow:'visible',borderRadius:'0'}:{}});
+    blob=await modernScreenshot.domToBlob(node,{font:{cssText:($('#fontcss')||{}).textContent||''},scale:2,backgroundColor:bg,timeout:8000,style:sheetMode?{maxHeight:'none',overflow:'visible',borderRadius:'0'}:{}});
   }catch(err){blob=null;}
   finally{ft.remove();document.documentElement.classList.remove('shot');shotBusy=false;}
   if(!blob){toast('Capture failed');return;}
