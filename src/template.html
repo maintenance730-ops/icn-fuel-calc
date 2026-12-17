@@ -777,6 +777,10 @@ async function shareShot(){
   }catch(err){blob=null;}
   finally{ft.remove();document.documentElement.classList.remove('shot');shotBusy=false;}
   if(!blob){toast('Capture failed');return;}
+  /* 가장자리 30px 검은 테두리: 전체 크기는 그대로, 내용만 그만큼 줄여서 가운데에 */
+  try{const bmp=await createImageBitmap(blob),B=30,W=bmp.width,k=(W-2*B)/W,h=Math.round(bmp.height*k),cv=document.createElement('canvas');
+    cv.width=W;cv.height=h+2*B;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(bmp,B,B,W-2*B,h);
+    const b2=await new Promise(r=>cv.toBlob(r,'image/png'));if(b2)blob=b2;}catch(err){}
   await shotSend(new File([blob],shotName(),{type:'image/png'}));}
 /* ---------- 30분 미사용 시 입력값 초기화 (쓸 때마다 30분 다시 시작) ---------- */
 const IDLE_MS=30*60*1000;
