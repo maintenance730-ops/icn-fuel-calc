@@ -2,3 +2,5 @@ src/pwa/
 src/icn-fuel-calc.html
 src/ICN_Fuel_Calc_offline.html
 node_modules/
+# photos / notes with names and signatures: never publish
+자료/

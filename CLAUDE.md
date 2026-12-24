@@ -17,6 +17,7 @@ ICN(인천공항) 라인정비용 항공사별 급유 계산 웹앱(PWA). 사용
   - `logos.js`, `fonts.css`, `shot-lib.js` — 로고·글꼴·캡처 라이브러리(내장, 손대지 않음)
   - `build.js` → `build_pwa.js` → 결과를 루트로 복사하는 것까지 `make.js`가 한 번에 함
   - `forms/` 실제 종이 양식 사진, `logos/` 로고 원본
+- `자료/` = 실제 양식·영수증 사진(`사진/1_forms-receipts`), 앱 캡처, 로고, 지난 대화 정리(`대화정리.md`). **이름·서명이 있어 git에서 제외함. 절대 GitHub에 올리지 말 것** (저장소가 공개)
 
 ## 빌드 · 확인 · 배포
 ```
@@ -39,7 +40,7 @@ node src/make.js          # 빌드 (index.html, sw.js 갱신, 캐시 버전 +1)
 - 공급사(Supplier/Vendor) 칸은 기본값 없이 빈칸
 - SG 시작값: ICN 현재 기온으로 계산(Open-Meteo), 못 받으면 계절값. 사용자가 손댄 SG는 덮어쓰지 않음
 - LOT 급유차 최대 3대. UL 단위는 L·USG만
-- 폰(짧은 변 600px 미만)은 화면 확대 차단, 태블릿은 허용
+- 폰(짧은 변 600px 미만)은 핀치 확대 1.3배까지만(더블탭 확대는 막음, 12/24 사용자 요청), 태블릿은 제한 없음
 - 어느 폰에서도 비율이 같아야 함: 글꼴은 앱에 내장된 것만 사용, 숫자 박스 크기는 `--bxfs:min(…px, …vw)` 방식 유지
 
 ## 항공사별 계산 요약
@@ -55,6 +56,7 @@ node src/make.js          # 빌드 (index.html, sw.js 갱신, 캐시 버전 +1)
 ## 검증값 (고친 뒤 이 값이 그대로 나오는지 확인)
 - EK 예시: J −1453, −1.12 %
 - UL 예시: G 47495, H 47500, Disc −5
+- UL 양식 단위: E·F·G·H·Discrepancy 5줄은 `[KG / LBS]` 칸이 있음(계산은 kg). Bowser Uplift는 LITRES / US GALLONS(영수증이 USG) — kg로 바꾸지 말 것
 - LOT 예시(91575 L, SG 0.790): Uplift 72344, Remaining 8556
 - KC 예시(7000 USG, SG 0.7895): kg 20920, Calc 21600, Disc 680
 - AI ELB 예시(50939 L, SG 0.792, FOB 5200): 급유 40344, Total 45544, Diff 44

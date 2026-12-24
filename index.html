@@ -174,6 +174,7 @@ table.fm{width:100%;border-collapse:collapse;table-layout:fixed}
 .fm tr:first-child>*{border-top:0} .fm tr>*:first-child{border-left:0} .fm tr>*:last-child{border-right:0} .fm tr:last-child>*{border-bottom:0}
 .fm th{font-family:var(--f-form);font-weight:700;letter-spacing:.01em;font-size:12.5px;padding:6px 6px;line-height:1.1;text-align:center}
 .fm.ul td{height:66px}.fm.ul td:not(.lc)>.ci{height:100%}.fm.ul td.lc{vertical-align:top;padding:0}.fm.ul td.lc .k{float:none;margin-left:2px}.fm.ul td.lc .lb{padding:5px 6px 2px;font-size:12px}.fm.ul td.lc .ci,.fm.ul td.lc .co{min-height:38px}.fm.ul .tn{padding:4px;text-align:center;font-size:12.5px}.fm.ul tr:nth-last-child(-n+2) td{height:auto}
+.f-UL .un{font-size:min(11.5px,3.19vw);padding:6px 2px;text-align:center;white-space:nowrap}
 .fm th.ttl{font-size:15px;letter-spacing:.06em;padding:8px 6px}
 .lb{font-family:var(--f-form);font-weight:400;font-size:12.5px;letter-spacing:0;padding:6px 7px;line-height:1.15}
 .uc .lb,.uc th{text-transform:uppercase}
@@ -269,7 +270,7 @@ button.st:active{background:color-mix(in srgb,#e8590c 10%,transparent)}
 .st.vd.ok .tt{color:var(--ok)} .st.vd.over .tt{color:var(--bad)}
 @media (prefers-reduced-motion: reduce){.xbtn .ar{transition:none}}
 
-.nozoom,.nozoom body{touch-action:pan-x pan-y}
+.nozoom,.nozoom body{touch-action:pan-x pan-y pinch-zoom}
 /* top receipt row */
 .upr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;background:var(--card);border:1.5px solid var(--pen);border-radius:10px;padding:8px 10px}
 .upr .ci,.upr>.co{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--in-bg);min-height:44px}
@@ -481,12 +482,10 @@ const LOGOS={"EK": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAABLCAIAAA
 
 (function(){
 const KEY='icnfuel.v3';
-/* 폰(짧은 변 600px 미만)에서는 화면 확대(핀치·더블탭) 막기, 태블릿은 허용 */
+/* 폰(짧은 변 600px 미만)에서는 핀치 확대를 1.3배까지만 허용(더블탭 확대는 막음), 태블릿은 제한 없음 */
 if(Math.min(screen.width,screen.height)<600){
-  const m=document.querySelector('meta[name="viewport"]'); if(m) m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+  const m=document.querySelector('meta[name="viewport"]'); if(m) m.setAttribute('content','width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1.3,viewport-fit=cover');
   document.documentElement.classList.add('nozoom');
-  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 }
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -568,12 +567,12 @@ ${A.tanks.map((t,i)=>`<tr><td class="lc">${L[i]}</td><td class="lb faint tn">${t
 <tr><td class="shade"></td><td class="lb tn">TTL <span class="k">L</span></td><td>${O('L',{box:5})}</td><td>${O('Esum',{box:5})}</td></tr>
 <tr><td class="cap" colspan="4">Stick reading before / after refuelling — strike through (/)</td></tr>
 </table>
-<table class="fm"><colgroup><col style="width:31%"><col style="width:12%"><col><col></colgroup>
-<tr><td class="shade" rowspan="5"><div class="cap">FLUID DATA</div></td><td class="lb" colspan="2">Dep fuel <span class="k">E</span><span class="mk">▶ FLT CREW writes · blank = tank total</span></td><td>${I('Ein',{al:'E Dep fuel (flight crew)'})}${HINT('Esum','Tank total ',' kg')}</td></tr>
-<tr><td class="lb" colspan="2">Pre uplift <span class="k">F</span><span class="mk">▶ blank = TTL L · type if different</span></td><td>${I('Fin',{al:'F Pre uplift'})}${HINT('L','TTL L ',' kg')}</td></tr>
-<tr><td class="lb" colspan="2">Act uplift <span class="k">G</span></td><td>${O('G')}</td></tr>
-<tr><td class="lb" colspan="2">Cal uplift <span class="k">H=E−F</span></td><td>${O('H')}</td></tr>
-<tr><td class="lb" colspan="2">Discrepancy <span class="k">G−H</span></td><td>${PM('GH')}</td></tr>
+<table class="fm"><colgroup><col style="width:12%"><col style="width:29%"><col style="width:19%"><col></colgroup>
+<tr><td class="shade" rowspan="5"><div class="cap" style="padding:3px 4px">FLUID DATA</div></td><td class="lb">Dep fuel <span class="k">E</span><span class="mk">▶ FLT CREW writes · blank = tank total</span></td><td class="lb un">[KG / LBS]</td><td>${I('Ein',{al:'E Dep fuel (flight crew)'})}${HINT('Esum','Tank total ',' kg')}</td></tr>
+<tr><td class="lb">Pre uplift <span class="k">F</span><span class="mk">▶ blank = TTL L · type if different</span></td><td class="lb un">[KG / LBS]</td><td>${I('Fin',{al:'F Pre uplift'})}${HINT('L','TTL L ',' kg')}</td></tr>
+<tr><td class="lb">Act uplift <span class="k">G</span></td><td class="lb un">[KG / LBS]</td><td>${O('G')}</td></tr>
+<tr><td class="lb">Cal uplift <span class="k">H=E−F</span></td><td class="lb un">[KG / LBS]</td><td>${O('H')}</td></tr>
+<tr><td class="lb">Discrepancy <span class="k">G−H</span></td><td class="lb un">[KG / LBS]</td><td>${PM('GH')}</td></tr>
 <tr><th colspan="4">Fuel Bowser Uplift ${UNITS(['Litres','US Gallons'])}<span class="mk">▶ circle the unit used</span></th></tr>
 <tr><td class="lb" colspan="2">Total bowser uplift</td><td colspan="2">${BW()}${HINT('fkg','= ',' kg')}</td></tr>
 <tr><td class="lb" colspan="2">Specific gravity</td><td colspan="2">${SG()}</td></tr>
