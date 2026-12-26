@@ -10,9 +10,9 @@ const pct = (a, b) => (a == null || !b) ? null : a / b * 100;
 function fuelCalc(uplifts, unit, sgIn) {
   const sg = N(sgIn), m = UNIT_L[unit] || 1;
   const vals = (uplifts || []).map(u => N(u.v)).filter(x => x != null);
-  if (!vals.length) return { sg, vol: null, L: null, USG: null, IG: null, kg: null };
+  if (!vals.length) return { sg, m, vol: null, L: null, USG: null, IG: null, kg: null };
   const vol = vals.reduce((a, b) => a + b, 0), L = vol * m;
-  return { sg, vol, L, USG: L / USG_L, IG: L / IG_L, kg: sg ? Math.round(L * sg) : null };  // kg는 정수로 반올림 (11/9 사용자 요청)
+  return { sg, m, vol, L, USG: L / USG_L, IG: L / IG_L, kg: sg ? Math.round(L * sg) : null };  // kg는 정수로 반올림 (11/9 사용자 요청)
 }
 const toL = (kg, sg) => (kg == null || !sg) ? null : kg / sg;
 
@@ -39,7 +39,7 @@ const AIRLINES = {
       return { L, Esum, E, F, Eauto: N(v.Ein) == null, Fauto: N(v.Fin) == null, EvsSum: (N(v.Ein) != null && Esum != null) ? E - Esum : null,
         JKL, G: f.kg, H, GH, GHp: pct(GH, H), disc: GH };
     } },
-  LOT: { code: 'LO', name: 'LOT Polish', types: ['B787'], units: ['L'],
+  LOT: { code: 'LO', name: 'LOT Polish', types: ['B787'], units: ['USG', 'L'],  // 영수증은 USG, 양식에는 리터로 기입 (12/26)
     form: 'Aircraft Technical Report — Fuel Record',
     tanks: ['Left', 'Center', 'Right'],
     // Depart 1/2는 직접 입력 가능 (비우면 아래 탱크 합). 추가 급유: Adjustment [Litres] = 2번째 영수증 × S.G.2(없으면 S.G.1) → Depart 2
@@ -47,7 +47,8 @@ const AIRLINES = {
       const T1 = sumN(this.tanks.map((_, i) => v['dep_' + i]));
       const T2 = sumN(this.tanks.map((_, i) => v['adj_' + i]));
       const D1in = N(v.D1in), D1 = D1in ?? T1;
-      const sg2 = N(v.sg2) || f.sg, aL = N(v.adjLin);
+      const sg2 = N(v.sg2) || f.sg, aIn = N(v.adjLin), aQ = N(v.adjQ);
+      const aL = aIn ?? (aQ == null ? null : aQ * f.m);  // 추가 급유: 리터 직접 입력, 없으면 추가 영수증(맨 위 단위) → 리터
       const aKg = (aL != null && sg2) ? Math.round(aL * sg2) : null;
       const D2in = N(v.D2in), D2g = D2in ?? T2;
       const D2c = (aKg != null && D1 != null) ? D1 + aKg : null;
@@ -57,7 +58,7 @@ const AIRLINES = {
       const adjLa = toL(gAdj, f.sg), adjL = aL ?? adjLa;
       const up = f.kg, rem = sub(D1, up), arr = N(v.arr), diff = sub(rem, arr);
       const req = sub(N(v.plan), arr);
-      return { T1, T2, D1, D1auto: D1in == null, D2, D2src, D2a: T2 ?? D2c, adj, adjL, adjLa: aL == null ? adjLa : null, adjFromL: aKg != null, sg2,
+      return { T1, T2, D1, D1auto: D1in == null, D2, D2src, D2a: T2 ?? D2c, adj, adjL, adjLa: aIn != null ? null : aL ?? adjLa, adjFromQ: aIn == null && aQ != null, adjFromL: aKg != null, sg2,
         adjChk: aKg != null ? gAdj : null, up, upL: f.L, rem, diff, diffp: pct(diff, up), req, reqL: toL(req, f.sg), disc: diff };
     } },
   KC: { code: 'KC', name: 'Air Astana', types: ['B767'], units: ['USG', 'L'],

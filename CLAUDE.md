@@ -39,6 +39,7 @@ node src/make.js          # 빌드 (index.html, sw.js 갱신, 캐시 버전 +1)
 - 기록 저장 기능 없음. 30분 안 쓰면 입력값 자동 초기화
 - 공급사(Supplier/Vendor) 칸은 기본값 없이 빈칸
 - SG 시작값: ICN 현재 기온으로 계산(Open-Meteo), 못 받으면 계절값. 사용자가 손댄 SG는 덮어쓰지 않음
+- LOT 영수증은 USG로 입력(기본), 양식의 [Litres] 칸(Uplift·Adjustment)은 리터로 자동 환산. 추가 급유 영수증은 양식 밖 EXTRA RECEIPT 칸(12/26 사용자 요청)
 - LOT 급유차 최대 3대. UL 단위는 L·USG만
 - 폰(짧은 변 600px 미만)은 확대 금지, 핀치 축소만 70%까지(본문만 작아짐, 캡처는 항상 100%. 12/24 사용자 요청), 태블릿은 브라우저 기본 확대 허용
 - 어느 폰에서도 비율이 같아야 함: 글꼴은 앱에 내장된 것만 사용, 숫자 박스 크기는 `--bxfs:min(…px, …vw)` 방식 유지
@@ -57,6 +58,7 @@ node src/make.js          # 빌드 (index.html, sw.js 갱신, 캐시 버전 +1)
 - EK 예시: J −1453, −1.12 %
 - UL 예시: G 47495, H 47500, Disc −5
 - UL 양식 단위: E·F·G·H·Discrepancy 5줄은 `[KG / LBS]` 칸이 있음(계산은 kg). Bowser Uplift는 LITRES / US GALLONS(영수증이 USG) — kg로 바꾸지 말 것
-- LOT 예시(91575 L, SG 0.790): Uplift 72344, Remaining 8556
+- LOT(91575 L, SG 0.790): Uplift 72344, Remaining 8556
+- LOT 예시(24192 USG, SG 0.790): 91577 L, Uplift 72346, Remaining 8554 (영수증 리터는 91575: 영수증 쪽 환산값이 조금 달라 2 L 차이)
 - KC 예시(7000 USG, SG 0.7895): kg 20920, Calc 21600, Disc 680
 - AI ELB 예시(50939 L, SG 0.792, FOB 5200): 급유 40344, Total 45544, Diff 44
