@@ -449,7 +449,7 @@ LOT:()=>`<div class="form f-LOT" style="--bxfs:min(15px,3.75vw)">
 <tr><td class="lb">Remaining</td><td>${O('rem',{box:6})}${HINT('diff','vs ARR ',' kg',{fmt:'s',disc:1})}</td><td class="shade"></td></tr>
 <tr><td class="lb">S.G.1</td><td>${SG()}</td><td><div class="cap">Fuel Type</div>${I('ft1',{txt:1,ph:'Fuel type',al:'Fuel type 1'})}</td></tr>
 <tr><td class="lb">S.G.2</td><td>${I('sg2',{ph:'0.',al:'SG 2'})}</td><td><div class="cap">Fuel Type</div>${I('ft2',{txt:1,al:'Fuel type 2'})}</td></tr>
-<tr><td colspan="3" class="memo">▶ <b>Depart 1 / 2</b>: blank = tank total below · type to change<br>▶ <b>Extra fuel</b>: EXTRA RECEIPT above → Adjustment [Litres] (× S.G.2) → Depart 2</td></tr>
+<tr><td colspan="3" class="memo">▶ <b>Depart 1 / 2</b>: blank = tank total below · type to change<br>▶ <b>Extra fuel</b>: Adjustment [Litres] = 2nd receipt (× S.G.2) → Depart 2</td></tr>
 </table>
 <table class="fm"><colgroup><col><col><col></colgroup>
 <tr><th colspan="3">AFTER REFUEL/ADJUST FUEL QTY IN TANKS</th></tr>
@@ -550,7 +550,6 @@ function airlineView(id){
   if(!elb&&s.uplifts.length>1){
     h+=`<div class="aux"><h2>Multiple trucks · unit ${UNAME[s.bu]}</h2><div class="ups">${s.uplifts.map((u,i)=>`<div class="up"><span class="n">#${i+1}</span><div class="ci"><input id="f-up${i}" data-up="${i}" data-f="v" inputmode="decimal" autocomplete="off" value="${esc(u.v)}" aria-label="Uplift ${i+1}"></div><div class="ci"><input id="f-rc${i}" data-up="${i}" data-f="r" class="txt" autocomplete="off" value="${esc(u.r)}" placeholder="Receipt no" aria-label="Receipt ${i+1}"></div><button class="x" data-del="${i}" aria-label="Delete uplift ${i+1}">×</button></div>`).join('')}${upFull()?`<div class="hint" style="text-align:left">Max ${MAXUP[id]} trucks</div>`:`<button class="add" data-addup="1">+ Add truck</button>`}</div></div>`;
   }
-  if(id==='LOT') h+=`<div class="upr" style="grid-template-columns:minmax(0,1fr) auto"><div class="ci"><span class="pre">EXTRA RECEIPT</span><input id="f-adjQ" data-k="adjQ" inputmode="decimal" autocomplete="off" value="${esc(v.adjQ??'')}" placeholder="QTY" aria-label="Extra fuel receipt quantity"></div><span class="faint">${UNAME[s.bu]} → Adjustment</span></div>`;
   h+=FORMS[id]();
   h+=`<button class="xbtn" id="xbtn" aria-expanded="${!!S.explain}" aria-controls="exp">Calculation steps <span style="font-size:12px;font-weight:400;color:var(--muted)">shows numbers on the form</span> <span class="ar">▼</span></button><div class="exp" id="exp"${S.explain?'':' hidden'}></div>`;
   return h;
@@ -599,7 +598,7 @@ const EXPL={
     {at:['diff'],t:K('<b>ARR 대비</b> 확인','<b>vs ARR</b> check'),d:K('ARR와 비슷하면 정상 (양식엔 안 적음)','close to ARR = OK (not written on the form)'),fx:'Remaining − ARR',nx:o.diff==null?null:`${f1(o.rem)} − ${f1(nv(v.arr))} = <strong>${s1(o.diff)} kg</strong>`}];
     if(o.adj!=null||o.D2!=null) st.push(
     {at:['adjLin','adj'],t:'<b>Adjustment</b>',d:o.adjFromL?K('추가 급유 영수증 리터 × S.G.2 (비면 S.G.1)','extra receipt litres × S.G.2 (S.G.1 if blank)'):K('조정된 양 (kg · 리터)','adjusted amount (kg · litres)'),fx:o.adjFromL?'Litres × S.G.2':K('Depart 2 − Depart 1 · kg ÷ SG','Depart 2 − Depart 1 · kg ÷ SG'),
-      nx:o.adj==null?null:(o.adjFromL?`${o.adjFromQ&&s.bu==='USG'?`EXTRA ${f1(nv(v.adjQ))} USG × 3.78541 = ${f1(o.adjL)} L<br>`:''}${f1(o.adjL)} × ${o.sg2} = <strong>${s1(o.adj)} kg</strong>${o.adjChk!=null?K(` (계기 D2 − D1 = ${s1(o.adjChk)||'0'})`,` (gauge D2 − D1 = ${s1(o.adjChk)||'0'})`):''}`:`${f1(o.D2)} − ${f1(o.D1)} = <strong>${s1(o.adj)||'0'} kg</strong>${o.adjL!=null?` · ÷ ${f1v(s.sg)} = <strong>${s1(o.adjL)||'0'} L</strong>`:''}`)},
+      nx:o.adj==null?null:(o.adjFromL?`${f1(o.adjL)} × ${o.sg2} = <strong>${s1(o.adj)} kg</strong>${o.adjChk!=null?K(` (계기 D2 − D1 = ${s1(o.adjChk)||'0'})`,` (gauge D2 − D1 = ${s1(o.adjChk)||'0'})`):''}`:`${f1(o.D2)} − ${f1(o.D1)} = <strong>${s1(o.adj)||'0'} kg</strong>${o.adjL!=null?` · ÷ ${f1v(s.sg)} = <strong>${s1(o.adjL)||'0'} L</strong>`:''}`)},
     {at:['D2in'],t:'<b>Depart 2</b>',d:o.D2src==='in'?K('직접 입력한 값 사용','typed value used'):o.D2src==='tank'?K('조정 후 탱크 합','tank total after adjust'):K('Depart 1 + 추가 급유 kg (자동)','Depart 1 + extra uplift kg (auto)'),fx:o.D2src==='in'?K('Depart 2 = 입력값','Depart 2 = typed value'):o.D2src==='tank'?'Left + Center + Right (adjust)':'Depart 1 + Adjustment',
       nx:o.D2==null?null:(o.D2src==='tank'?tsum(0,['adj_0','adj_1','adj_2'],o.D2):o.D2src==='calc'?`${f1(o.D1)} + ${f1(o.adj)} = <strong>${f1(o.D2)} kg</strong>`:`<strong>${f1(o.D2)} kg</strong>`)});
     return st;},
